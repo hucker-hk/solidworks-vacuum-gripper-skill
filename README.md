@@ -6,7 +6,7 @@
 
 > 给 IRB4400/60 做一个十字四吸盘夹具，工件尺寸是 400 × 400 × 100 mm。
 
-在 WorkBuddy 里说出机器人型号、工件尺寸和想要的吸盘结构，Skill 就会用本机 SOLIDWORKS 自动建模。
+在 WorkBuddy 里说出机器人型号、工件尺寸和想要的吸盘结构，Skill 就会用本机 SOLIDWORKS 自动生成用于仿真的简化模型。
 
 [RobotStudio 三步导入教程](docs/robotstudio-import.md) · [使用说明与命令示例](SKILL.md)
 

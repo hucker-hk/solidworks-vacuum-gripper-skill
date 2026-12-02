@@ -1,5 +1,4 @@
 """无需启动 SOLIDWORKS 的参数与 SAT 回归测试。"""
-import math
 import sys
 import tempfile
 import unittest
@@ -28,16 +27,15 @@ class GripperRegressionTests(unittest.TestCase):
             with self.subTest(model=model), self.assertRaises(ValueError):
                 match_flange(model)
 
-    def test_square_port_clears_both_boundaries(self):
+    def test_small_cups_only_need_room_for_the_chamber(self):
         flange = match_flange("IRB2600")
-        small = design(flange, 230, 230, 100, "square")
-        x, y = small["port_xy"]
-        self.assertEqual(x, y)
-        self.assertGreater(85 - abs(x), 10)
-        self.assertGreater(math.hypot(max(abs(x) - 65, 0), max(abs(y) - 65, 0)), 10)
-        self.assertEqual(design(flange, 400, 400, 100, "square")["port_xy"], (0, 150))
-        with self.assertRaises(ValueError):
-            design(flange, 230, 230, 100, "round")
+        for shape in ("square", "round"):
+            with self.subTest(shape=shape):
+                small = design(flange, 230, 230, 100, shape)
+                self.assertEqual((small["cup"], small["chamber"], small["tcp_z"]), (210, 170, 45))
+                self.assertNotIn("port_xy", small)
+                with self.assertRaises(ValueError):
+                    design(flange, 60, 60, 100, shape)
 
     def test_truncated_sat(self):
         prefix = "2200 0 1 0\nCAD\n1 1e-6 1e-10\n-0 body #\n-1 name_attrib #\n-2 lump #\n"

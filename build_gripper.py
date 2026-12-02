@@ -62,8 +62,6 @@ CUP_H = CUP_PLATE_H + CUP_SEAL_H  # 23
 INSET = 10.0          # 吸盘相对工件顶面每边内缩
 SEAL_W = 20.0         # 方/圆密封唇宽
 CROSS_SEAL_W = 15.0   # 十字夹爪吸盘密封唇宽
-PORT_D = 20.0         # 真空接口直径
-PORT_H = 15.0         # 真空接口深度（从腔底到背面）
 
 
 def find_template():
@@ -120,28 +118,14 @@ def design(flange, L, W, H, shape):
                     chamber=chamber, tcp_z=tcp_z)
     cup = base - 2 * INSET
     chamber = cup - 2 * SEAL_W
-    if chamber <= PORT_D:
-        raise ValueError(f"短边 {base:g} mm 放不下每边 {INSET:g} mm 内缩、{SEAL_W:g} mm 密封唇和 Ø{PORT_D:g} 真空接口。")
+    if chamber <= 0:
+        raise ValueError(f"短边 {base:g} mm 放不下每边 {INSET:g} mm 内缩、{SEAL_W:g} mm 密封唇及吸附腔。")
     bracket = max(round(cup * 0.63 / 5.0) * 5.0, flange["outer_d"] + 30.0)
     lite_d = min(50.0, bracket * 0.25)
     lite_off = round(bracket * 0.333 / 5.0) * 5.0
-    # 孔必须完整落在腔内，背面出口须避开方形支架。
-    port_min = (bracket + PORT_D) / 2.0
-    port_max = (chamber - PORT_D) / 2.0
-    port_x = 0.0
-    if port_min < port_max:
-        preferred = chamber / 2.0 - 20.0
-        port_y = preferred if port_min < preferred < port_max else (port_min + port_max) / 2
-    elif shape == "square" and bracket / 2 + PORT_D / (2 * math.sqrt(2)) < port_max:
-        # 沿 45° 使孔边到腔壁与支架角点的净距相等。
-        port_x = port_y = (chamber / 2 + math.sqrt(2) * bracket / 2) / (1 + math.sqrt(2))
-    else:
-        raise ValueError(f"短边 {base:g} mm 的工件在当前设计下无法容纳背面接口："
-                         f"腔宽 {chamber:g} mm、支架宽 {bracket:g} mm、接口 Ø{PORT_D:g} mm。")
     tcp_z = ADAPTER_H + BRACKET_H + CUP_H
     return dict(shape=shape, cup=cup, chamber=chamber, bracket=bracket,
-                lite_d=lite_d, lite_off=lite_off, port_off=port_y,
-                port_xy=(port_x, port_y), tcp_z=tcp_z)
+                lite_d=lite_d, lite_off=lite_off, tcp_z=tcp_z)
 
 
 # ---------------------------------------------------------------------------
@@ -272,7 +256,7 @@ def build(model, flange, d, shape):
         # 6) 中心定位沉孔
         face_sketch("中心定位沉孔", 0, 0, 0.0)
         circle(0, 0, m(F["pilot_d"] / 2.0)); cut(m(F["pilot_h"]))
-        # 7) 真空腔（先切腔）
+        # 7) 吸附腔（保留完整底板）
         zt = m(ADAPTER_H + BRACKET_H + CUP_H)
         face_sketch("真空腔", 0, 0, zt)
         if is_round:
@@ -280,16 +264,6 @@ def build(model, flange, d, shape):
         else:
             center_rect(half_chamber, half_chamber)
         cut(m(CUP_SEAL_H))
-        # 8) 真空接口（再从腔底向下切到背面，避免与腔切除冲突）
-        zf = m(ADAPTER_H + BRACKET_H + CUP_H - CUP_SEAL_H)
-        port_x, port_y = (m(v) for v in d["port_xy"])
-        face_sketch("真空接口", port_x, port_y, zf)
-        # 选面点只用于定位面；圆心需显式转换到草图坐标。
-        transform = skm.ActiveSketch.ModelToSketchTransform.ArrayData
-        cx = (port_x * transform[0] + port_y * transform[3] + zf * transform[6]) * transform[12] + transform[9]
-        cy = (port_x * transform[1] + port_y * transform[4] + zf * transform[7]) * transform[12] + transform[10]
-        circle(cx, cy, m(PORT_D / 2.0))
-        cut(m(PORT_H))
 
     model.ClearSelection2(True)
     if not model.ForceRebuild3(False):
