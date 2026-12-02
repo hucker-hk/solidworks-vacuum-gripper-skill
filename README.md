@@ -1,6 +1,10 @@
-# SOLIDWORKS 真空夹具 Skill
+# 一句话生成 ABB RobotStudio 吸盘夹具
 
-输入 ABB 机器人型号、工件长宽高和吸盘形状，用本机 SOLIDWORKS 生成可编辑的 SLDPRT 和用于 RobotStudio 仿真的 SAT。支持方形、圆形和十字四吸盘。
+**一句话生成吸盘工程文件，SAT 一键导入 ABB RobotStudio。** 支持方形、圆形和十字四吸盘。
+
+> 给 IRB2600 配一个方形吸盘，工件尺寸是 400 × 400 × 100 mm。
+
+在 WorkBuddy 中说一句，Skill 调用本机 SOLIDWORKS 建模，生成可直接导入 RobotStudio 6.08 的 `.sat` 和可编辑的 `.sldprt`。TCP 数值随结果给出，导入后按提示设置。
 
 [使用说明与命令示例](SKILL.md)
 
