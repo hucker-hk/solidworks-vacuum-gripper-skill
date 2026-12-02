@@ -6,7 +6,7 @@
 
 在 WorkBuddy 里说出机器人型号、工件尺寸和吸盘形状，Skill 就会用本机 SOLIDWORKS 自动建模。支持方形、圆形和十字四吸盘。
 
-[使用说明与命令示例](SKILL.md)
+[RobotStudio 三步导入教程](docs/robotstudio-import.md) · [使用说明与命令示例](SKILL.md)
 
 ## RobotStudio 装配效果
 
